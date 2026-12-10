@@ -1,8 +1,13 @@
 """AHN surface vs the SchemaGAN mask and the current pipeline surface, in REAL coordinates (dist m, m NAP).
 
-STATUS: FIGURES / DIAGNOSTICS.
-AHN profile vs SchemaGAN mask staircase vs old pipeline surface, in real coordinates.
+STATUS: HISTORY, step 2 (ground surface). AHN profile vs the SchemaGAN mask staircase vs the method v2 surface,
+in real coordinates. Showed the real pixel size and led to the AHN surface of the method.
+Output: local_data/history/step2_ground_surface_alternatives/ahn_vs_mask/
 """
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # method modules + config
 import json
 from pathlib import Path
 
@@ -10,10 +15,11 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from surface_diag import PIPE, OUT, read, top_line
-from config import LOCAL_DATA, AHN
+from step2_stair_step_diagnosis import PIPE, read, top_line
+from config import AHN, HISTORY, SCHEMAGAN
 
-LD = LOCAL_DATA
+OUT = HISTORY / "step2_ground_surface_alternatives" / "ahn_vs_mask"
+OUT.mkdir(parents=True, exist_ok=True)
 
 
 def frame_and_ground(sec):
@@ -26,7 +32,7 @@ def frame_and_ground(sec):
 for sec in ("cs_O62,7", "cs_O63,5", "cs_O65,7"):
     fr, p = frame_and_ground(sec)
     cw, rh, top = fr["col_width_m"], fr["row_height_m"], fr["top_m_nap"]
-    mask = ~np.isnan(np.genfromtxt(LD / "schemagan" / f"{sec}_schemagan_output_masked.csv", delimiter=","))
+    mask = ~np.isnan(np.genfromtxt(SCHEMAGAN / f"{sec}_schemagan_output_masked.csv", delimiter=","))
     edge = top - np.argmax(mask, axis=0) * rh                                  # top edge of the soil pixels
     xe = np.arange(513) * cw
     cur = top_line(read(PIPE / sec / "step4_dstability_layers.geojson"))       # pipeline units: 1 px = "1 m"

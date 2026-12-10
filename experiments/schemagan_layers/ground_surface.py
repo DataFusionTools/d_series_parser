@@ -1,7 +1,4 @@
-"""Real-coordinate frame + AHN ground surface for the SchemaGAN layer polygons.
-
-STATUS: ADOPTED.
-Real coordinates from the frame JSON + AHN ground surface, used by the pipeline.
+"""Step 2 of the method: layer polygons in real coordinates, with the AHN ground line as top surface.
 
 Pixel mapping (vow_schGAN cs_mask): column c spans [c*cw, (c+1)*cw] m along the section, row r spans
 [top - (r+1)*rh, top - r*rh] m NAP; a cell is soil if its centre lies at or below the ground (AHN profile,

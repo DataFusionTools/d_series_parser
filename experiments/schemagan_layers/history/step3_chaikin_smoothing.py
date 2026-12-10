@@ -1,8 +1,14 @@
 """Part C: natural, smooth shared layer boundaries (applied to the chosen segmentation, B-coarse).
 
-STATUS: EXPLORATORY - not part of the adopted pipeline.
-Part C: boundary smoothing C1/C2 - rejected (looks artificial). Only reachable through pipeline_e.py SMOOTH=C1. Still works in pixel units (made before the real-scale step).
+STATUS: HISTORY, step 3 (simplification). Smoothing of the layer boundaries: C1 (Chaikin corner cutting of the
+internal boundaries) and C2 (raster blur), in pixel units. Rejected: looks artificial and does not
+change the FoS. The method only simplifies (run_method.simplify).
+Output: local_data/history/step3_simplification_alternatives/chaikin_smoothing/
 """
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # method modules + config
 import glob
 import os
 import sys
@@ -17,13 +23,13 @@ import shapely
 from scipy import ndimage as ndi
 from shapely.geometry import LineString
 
-from layers_lib import class_barrier, load, segment
-from pipeline_e import DX, DZ, Z_TOP, draw_polys, finish, legend
-from config import LOCAL_DATA
+from segmentation import load, segment
+from run_method import DX, DZ, Z_TOP, draw_polys, finish, legend
+from config import HISTORY, SCHEMAGAN
 
-DATA = str(LOCAL_DATA / "schemagan/*.csv")
-OUT = (LOCAL_DATA / "C_boundary_smoothing")
-B_COARSE = dict(min_px=120, barrier=class_barrier(150, 0.0), sigma_x=3, sigma_z=0.5)
+DATA = str(SCHEMAGAN / "*.csv")
+OUT = HISTORY / "step3_simplification_alternatives" / "chaikin_smoothing"
+B_COARSE = dict()      # = the method's segmentation settings (segmentation.py defaults)
 TOL = 2.0
 
 

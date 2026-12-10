@@ -1,8 +1,14 @@
 """Prototype: de-quantise the top surface line only (no change to the pipeline yet).
 
-STATUS: EXPLORATORY - not part of the adopted pipeline.
-Top-surface prototypes S1 (ramps) / S2 (Gaussian) in pixel units - not adopted: the AHN surface (surface_ahn.py) is used instead. S1 is the idea for sections without a surface line.
+STATUS: HISTORY, step 2 (ground surface). Synthetic top surface from the mask staircase: S1 (ramps) and S2
+(Gaussian), in pixel units. Not adopted: the AHN ground line is used (ground_surface.py). S1 remains
+the fallback idea for sections without a surface line.
+Output: local_data/history/step2_ground_surface_alternatives/synthetic_surface/
 """
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # method modules + config
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -10,11 +16,12 @@ import numpy as np
 import shapely
 from scipy.ndimage import gaussian_filter1d
 
-from compare_segmentation import load
-from surface_diag import PIPE, OUT, angles, read, top_line
-from config import LOCAL_DATA
+from segmentation import load
+from step2_stair_step_diagnosis import PIPE, angles, read, top_line
+from config import HISTORY, SCHEMAGAN
 
-LD = LOCAL_DATA
+OUT = HISTORY / "step2_ground_surface_alternatives" / "synthetic_surface"
+OUT.mkdir(parents=True, exist_ok=True)
 DX = DZ = 1.0
 RAMP = 8.0       # m: longest ramp that replaces one isolated 1-pixel step (1:8)
 SIGMA = 2.0      # m: Gaussian smoothing of the height profile (S2)
@@ -74,7 +81,7 @@ def stats(line, ref):
 
 lines_txt = []
 for sec in ("cs_O62,7", "cs_O63,5", "cs_O65,7"):
-    ic, mask = load(LD / "schemagan" / f"{sec}_schemagan_output_masked.csv")
+    ic, mask = load(SCHEMAGAN / f"{sec}_schemagan_output_masked.csv")
     zc = -np.argmax(mask, axis=0) * DZ                     # top edge of the highest soil pixel per column
     ref = np.c_[(np.arange(len(zc)) + 0.5) * DX, zc]       # staircase sampled at column centres
     sim = read(PIPE / sec / "step4_dstability_layers.geojson")

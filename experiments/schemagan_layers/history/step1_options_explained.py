@@ -1,8 +1,13 @@
 """Step-by-step figures explaining segmentation options C, D/E and F (for the decisions presentation).
 
-STATUS: FIGURES / DIAGNOSTICS.
-Step-by-step figures explaining segmentation options C, D/E and F for the presentation.
+STATUS: HISTORY, step 1 (segmentation). Step-by-step figures that explain the rejected options classify-first,
+region merging without smoothing/barrier, and Ward (presentation appendix).
+Output: local_data/history/step1_segmentation_alternatives/options_explained/
 """
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # method modules + config
 import os
 from pathlib import Path
 
@@ -15,12 +20,12 @@ from matplotlib.colors import ListedColormap
 from scipy import ndimage as ndi
 from skimage.segmentation import find_boundaries
 
-from compare_segmentation import load, merge_small, region_merge, split_components, ward_threshold
-from vote import CLASSES, MIN_PX, classify, two_stage
-from config import LOCAL_DATA
+from step1_segmentation_options import load, merge_small, region_merge, split_components, ward_threshold
+from step1_options_with_classes import CLASSES, MIN_PX, classify, two_stage
+from config import HISTORY, SCHEMAGAN
 
-SRC = str(LOCAL_DATA / "schemagan/cs_O62,7_schemagan_output_masked.csv")
-OUT = (LOCAL_DATA / "figures/method_explained")
+SRC = str(SCHEMAGAN / "cs_O62,7_schemagan_output_masked.csv")
+OUT = HISTORY / "step1_segmentation_alternatives" / "options_explained"
 X1 = 260                                   # zoom: dike part of O62,7 (contains the 3a lens)
 CMAP = ListedColormap([c[2] for c in CLASSES])
 

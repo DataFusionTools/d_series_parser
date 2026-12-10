@@ -1,8 +1,14 @@
 """Two-stage pipeline: segment -> assign material -> dissolve same-material neighbours -> merge small.
 
-STATUS: EXPLORATORY - not part of the adopted pipeline.
-Early two-stage pipeline; superseded by layers_lib.segment().
+STATUS: HISTORY, step 1 (segmentation). First try of 'segment, then assign a class, then clean up' on
+several segmentations. Replaced by the two_stage() clean-up in step1_options_with_classes.py and later
+by the clean-up inside segmentation.segment().
+Output: local_data/history/step1_segmentation_alternatives/segmentation_options/two_stage.png
 """
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # method modules + config
 import glob
 import os
 
@@ -13,7 +19,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from skimage.segmentation import find_boundaries
 
-from compare_segmentation import (DATA, OUT, ROBERTSON, load, merge_small, mean_image,
+from step1_segmentation_options import (DATA, OUT, ROBERTSON, load, merge_small, mean_image,
                                   region_merge, split_components, ward_threshold)
 
 

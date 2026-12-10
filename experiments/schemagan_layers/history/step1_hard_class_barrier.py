@@ -1,13 +1,19 @@
-"""E2: region merge like E, but never merge across a fine (SchemaGAN) class boundary unless |dIC| < cross_dic.
+"""Hard class barrier: region merging, but never across a class boundary unless |dIC| < cross_dic.
 
-STATUS: EXPLORATORY - not part of the adopted pipeline.
-Option E2 (hard class barrier) - rejected: keeps lenses but over-splits into many patches. Only reachable through pipeline_e.py METHOD=E2.
+STATUS: HISTORY, step 1 (segmentation). Region merging with a HARD class barrier (was 'E2'): regions >= 40 px
+in different classes never merge. Rejected: keeps lenses but splits the section into 15-27 blocky
+layers. Replaced by the SOFT barrier of the method (segmentation.class_barrier, from 150 px).
+Output: local_data/history/step1_segmentation_alternatives/hard_class_barrier/ (full pipeline at pixel scale)
 """
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # method modules + config
 import heapq
 
 import numpy as np
 
-from vote import BOUNDS
+from segmentation import BOUNDS
 
 
 def region_merge_e2(ic, mask, dic=0.3, cross_dic=0.1, min_px=0):

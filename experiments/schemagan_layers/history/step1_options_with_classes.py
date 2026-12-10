@@ -1,8 +1,14 @@
 """Vote figures: candidate layer models using the SchemaGAN (Lengkeek/Robertson) class table.
 
-STATUS: EXPLORATORY - not part of the adopted pipeline.
-Vote figures for the segmentation options. The pipeline only reuses CLASSES (class table and colours) and two_stage() (for METHOD=E / E2).
+STATUS: HISTORY, step 1 (segmentation). The segmentation options coloured with the Robertson classes
+(the 'vote' figures). Option names in the figures: B pixel classes, C classify-first,
+D/E region merging dIC 0.2/0.3, F Ward.
+Output: local_data/history/step1_segmentation_alternatives/segmentation_options/
 """
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # method modules + config
 import glob
 import os
 
@@ -16,20 +22,13 @@ from matplotlib.patches import Patch
 from scipy import ndimage as ndi
 from skimage.segmentation import find_boundaries
 
-from compare_segmentation import (DATA, OUT, load, merge_small, region_merge, split_components,
+from step1_segmentation_options import (DATA, OUT, load, merge_small, region_merge, split_components,
                                   ward_threshold)
 
-# (label, upper IC bound, colour); last class is open-ended
-CLASSES = [("6 sand", 2.05, "#f2d16b"), ("5 sand mix", 2.60, "#e8a65d"),
-           ("4 silt mix", 2.95, "#9cc97a"), ("3a silty clay-clay", 3.30, "#5fa8d3"),
-           ("3b organic clay", 3.60, "#3d5a99"), ("2 organic/peat", np.inf, "#5b3a29")]
-BOUNDS = [c[1] for c in CLASSES[:-1]]
+from segmentation import BOUNDS, CLASSES, classify  # noqa: E402,F401
+
 CMAP = ListedColormap([c[2] for c in CLASSES])
 MIN_PX = 40
-
-
-def classify(v):
-    return np.digitize(v, BOUNDS) + 1
 
 
 def materialise(lab, ic, mask):

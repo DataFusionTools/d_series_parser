@@ -1,8 +1,13 @@
 """A (part 2): re-segment each E layer on its own with a finer contrast; are the sub-zones meaningful?
 
-STATUS: EXPLORATORY - not part of the adopted pipeline.
-Part A: re-segment each layer with a finer contrast. Conclusion: no statistical splitting.
+STATUS: HISTORY, step 1 (segmentation). Second part of the sub-unit check: re-segment every layer on its own
+with a finer contrast (dIC 0.15). Conclusion: no statistical splitting.
+Output: local_data/history/step1_segmentation_alternatives/sublayer_statistics/
 """
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # method modules + config
 import csv
 import glob
 import os
@@ -16,15 +21,16 @@ import numpy as np
 from matplotlib.colors import ListedColormap
 from skimage.segmentation import find_boundaries
 
-from layers_lib import CLASSES, adjacency, layer_classes, load, merge_small, pixel_merge, segment, split_components
-from config import LOCAL_DATA
+from segmentation import CLASSES, adjacency, layer_classes, load, merge_small, pixel_merge, split_components
+from step1_soft_barrier_variants import segment_variant as segment
+from config import HISTORY, SCHEMAGAN
 
-OUT = (LOCAL_DATA / "A_layer_statistics")
+OUT = HISTORY / "step1_segmentation_alternatives" / "sublayer_statistics"
 COLORS = [c[2] for c in CLASSES]
 SUB_DIC, SUB_MIN = 0.15, 100
 
 rows = []
-files = sorted(glob.glob(str(LOCAL_DATA / "schemagan/*.csv")))
+files = sorted(glob.glob(str(SCHEMAGAN / "*.csv")))
 fig, axs = plt.subplots(len(files), 1, figsize=(16, 3.0 * len(files)))
 for ax, f in zip(axs, files):
     name = os.path.basename(f).split("_schemagan")[0]

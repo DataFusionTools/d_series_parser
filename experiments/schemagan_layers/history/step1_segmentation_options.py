@@ -1,8 +1,14 @@
 """Compare segmentation methods (no fixed number of layers) on SchemaGAN IC grids.
 
-STATUS: EXPLORATORY - not part of the adopted pipeline.
-Comparison of segmentation options (A-F). Only load() and region_merge() are reused by the pipeline.
+STATUS: HISTORY, step 1 (segmentation). First comparison of segmentation options without a fixed number of
+layers: pixel classes, classify-first, region merging (dIC 0.2 / 0.3), Ward, Felzenszwalb, Gaussian
+mixture. Region merging was kept and became the core of the method (segmentation.py).
+Output: local_data/history/step1_segmentation_alternatives/segmentation_options/
 """
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # method modules + config
 import glob
 import heapq
 import os
@@ -18,10 +24,10 @@ from skimage.segmentation import felzenszwalb, find_boundaries
 from sklearn.cluster import AgglomerativeClustering
 from sklearn.feature_extraction.image import grid_to_graph
 from sklearn.mixture import GaussianMixture
-from config import LOCAL_DATA, SCRATCH
+from config import HISTORY, SCHEMAGAN
 
-DATA = str(LOCAL_DATA / "schemagan")
-OUT = str(SCRATCH)
+DATA = str(SCHEMAGAN)
+OUT = str(HISTORY / "step1_segmentation_alternatives" / "segmentation_options")
 os.makedirs(OUT, exist_ok=True)
 ROBERTSON = [1.31, 2.05, 2.6, 2.95, 3.6]
 DIC = 0.3        # IC contrast that separates two units

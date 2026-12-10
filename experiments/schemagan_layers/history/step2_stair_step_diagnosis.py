@@ -1,8 +1,13 @@
-"""Diagnose the top surface after coverage_simplify (pipeline_Bcoarse): where do stair steps / 90 deg corners come from?
+"""Diagnose the top surface of method v2 after coverage_simplify: where do stair steps / 90 deg corners come from?
 
-STATUS: FIGURES / DIAGNOSTICS.
-Diagnosis of the 90-degree stair steps in the top surface of the old pixel-scale pipeline output (local_data/pipeline_Bcoarse).
+STATUS: HISTORY, step 2 (ground surface). Diagnosis of the 90-degree stair steps in the top surface of method
+v2 (pixel scale, surface taken from the SchemaGAN mask). Led to using the AHN ground line.
+Output: local_data/history/step2_ground_surface_alternatives/stair_step_diagnosis/
 """
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # method modules + config
 import json
 from pathlib import Path
 
@@ -10,13 +15,12 @@ import matplotlib.pyplot as plt
 import numpy as np
 import shapely
 
-from compare_segmentation import load
-from config import LOCAL_DATA
+from segmentation import load
+from config import HISTORY, SCHEMAGAN
 
-LD = LOCAL_DATA
-PIPE = LD / "pipeline_Bcoarse"
-OUT = LD / "D_top_surface"
-OUT.mkdir(exist_ok=True)
+PIPE = HISTORY / "earlier_versions" / "v2_smoothing_soft_barrier_pixel_scale"
+OUT = HISTORY / "step2_ground_surface_alternatives" / "stair_step_diagnosis"
+OUT.mkdir(parents=True, exist_ok=True)
 STEEP = 45.0     # deg: segment steeper than this is flagged
 SHARP = 60.0     # deg: turning angle above this is flagged
 
@@ -58,7 +62,7 @@ def angles(line):
 def main():
     summary = []
     for sec in ("cs_O62,7", "cs_O63,5", "cs_O65,7"):
-        ic, mask = load(LD / "schemagan" / f"{sec}_schemagan_output_masked.csv")
+        ic, mask = load(SCHEMAGAN / f"{sec}_schemagan_output_masked.csv")
         top = np.argmax(mask, axis=0)
         steps = np.diff(top)
         raw = read(PIPE / sec / "step2_raw_polygons.geojson")

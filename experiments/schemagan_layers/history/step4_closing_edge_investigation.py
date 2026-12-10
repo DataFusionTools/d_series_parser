@@ -1,8 +1,14 @@
 """Which difference between T3 and T9 makes D-Stability miss the lens?
 
-STATUS: EXPLORATORY - not part of the adopted pipeline.
-Investigation of the 'closing edge' bug (lens ignored by D-Stability). The fix is dstab_rings() in pipeline_e.py. Needs the output of dstab_trials.py.
+STATUS: HISTORY, step 4 (D-Stability). Which difference between trials T3 and T9 makes D-Stability miss the
+lens? Answer: a shared edge that is the implicit closing edge of both layers. The fix is
+dstability_export.dstab_rings(). Needs the output of step4_geometry_trials.py.
+Output: local_data/history/step4_dstability_tests/closing_edge_investigation/
 """
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # method modules + config
 import zipfile, json
 from pathlib import Path
 from geolib.geometry.one import Point
@@ -10,10 +16,10 @@ from geolib.models import DStabilityModel
 from geolib.models.dstability.analysis import DStabilityBishopAnalysisMethod, DStabilityCircle
 from geolib.models.dstability.internal import PersistableLayer, PersistablePoint
 from geolib.soils import Soil
-from config import SCRATCH, DSTAB_CONSOLE
+from config import DSTAB_CONSOLE, HISTORY
 
 CONSOLE = DSTAB_CONSOLE
-OUT = SCRATCH / "stix_fos"; OUT.mkdir(parents=True, exist_ok=True)
+OUT = HISTORY / "step4_dstability_tests" / "closing_edge_investigation"; OUT.mkdir(parents=True, exist_ok=True)
 
 def soil(code, g, phi):
     s = Soil(name=code, code=code)
@@ -47,8 +53,8 @@ def run(name, layers):
     r = m.get_result(0, 0)
     print(f"{name:45s} FoS={r.FactorOfSafety:.4f}")
 
-T3 = layers_from(SCRATCH / "stix" / "T3_host_split_around_lens.stix")
-T9 = layers_from(SCRATCH / "stix" / "T9_direct_noded_split_lens.stix")
+T3 = layers_from(HISTORY / "step4_dstability_tests" / "geometry_trials" / "all_trials" / "T3_host_split_around_lens.stix")
+T9 = layers_from(HISTORY / "step4_dstability_tests" / "geometry_trials" / "all_trials" / "T9_direct_noded_split_lens.stix")
 run("V0_T3_replayed_direct", T3)
 run("V0_T9_replayed_direct", T9)
 # swap A-left / A-right order in T3

@@ -1,8 +1,14 @@
 """Trial-and-error: which layer geometries does D-Stability 2025.01 accept?
 
-STATUS: EXPLORATORY - not part of the adopted pipeline.
-Trial and error with D-Stability geometries. The lessons (hole-free, noded layers) are implemented in pipeline_e.py.
+STATUS: HISTORY, step 4 (D-Stability). Trial and error: which layer geometries does D-Stability 2025.01 accept,
+and why did two identical geometries give a different FoS? Lessons (hole-free layers, shared vertices,
+no shared closing edge) are implemented in dstability_export.py.
+Output: local_data/history/step4_dstability_tests/geometry_trials/all_trials/
 """
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # method modules + config
 import os
 import shutil
 import traceback
@@ -17,10 +23,10 @@ from geolib.geometry.one import Point
 from geolib.models import DStabilityModel
 from geolib.models.dstability.analysis import DStabilityBishopAnalysisMethod, DStabilityCircle
 from geolib.soils import Soil
-from config import SCRATCH, DSTAB_CONSOLE
+from config import DSTAB_CONSOLE, HISTORY
 
 CONSOLE = DSTAB_CONSOLE
-OUT = SCRATCH / "stix"
+OUT = HISTORY / "step4_dstability_tests" / "geometry_trials" / "all_trials"
 shutil.rmtree(OUT, ignore_errors=True)
 OUT.mkdir(parents=True)
 

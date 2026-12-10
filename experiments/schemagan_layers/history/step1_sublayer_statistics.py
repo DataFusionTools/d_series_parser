@@ -1,8 +1,14 @@
 """A: statistics per layer + are there meaningful same-class sub-units hidden inside the E layers?
 
-STATUS: EXPLORATORY - not part of the adopted pipeline.
-Part A: per-layer statistics and hidden same-class sub-units. Conclusion: no statistical splitting; only the statistics output (layers_lib.layer_stats) was adopted.
+STATUS: HISTORY, step 1 (segmentation). Do layers hide statistically different same-class sub-units?
+Conclusion: very few, and Cohen's d is not useful on smooth SchemaGAN fields -> no statistical
+splitting. Only the per-layer statistics were kept (layer_statistics.csv of the method).
+Output: local_data/history/step1_segmentation_alternatives/sublayer_statistics/
 """
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # method modules + config
 import csv
 import glob
 import os
@@ -16,11 +22,11 @@ import numpy as np
 from matplotlib.colors import ListedColormap
 from matplotlib.patches import Patch
 
-from layers_lib import (BOUNDS, CLASSES, NAMES, adjacency, classify, layer_stats, load, segment,
-                        smooth_ic)
-from config import LOCAL_DATA
+from segmentation import BOUNDS, CLASSES, NAMES, adjacency, classify, layer_stats, load, smooth_ic
+from step1_soft_barrier_variants import segment_variant as segment
+from config import HISTORY, SCHEMAGAN
 
-OUT = (LOCAL_DATA / "A_layer_statistics")
+OUT = HISTORY / "step1_segmentation_alternatives" / "sublayer_statistics"
 OUT.mkdir(parents=True, exist_ok=True)
 COLORS = [c[2] for c in CLASSES]
 NO_DISSOLVE = dict(delta_min=0.0, d_min=0.0, min_sub_px=0)
@@ -40,7 +46,7 @@ def class_bands(ax, horizontal=True):
 
 
 pairs_all, summary = [], []
-for f in sorted(glob.glob(str(LOCAL_DATA / "schemagan/*.csv"))):
+for f in sorted(glob.glob(str(SCHEMAGAN / "*.csv"))):
     name = os.path.basename(f).split("_schemagan")[0]
     ic, mask = load(f)
     h, w = ic.shape
