@@ -1,6 +1,6 @@
 """Diagnose the top surface of method v2 after coverage_simplify: where do stair steps / 90 deg corners come from?
 
-STATUS: HISTORY, step 2 (ground surface). Diagnosis of the 90-degree stair steps in the top surface of method
+STATUS: HISTORY (development only, not the current method), step 2 (ground surface). Diagnosis of the 90-degree stair steps in the top surface of method
 v2 (pixel scale, surface taken from the SchemaGAN mask). Led to using the AHN ground line.
 Output: local_data/history/step2_ground_surface_alternatives/stair_step_diagnosis/
 """

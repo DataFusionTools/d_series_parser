@@ -1,6 +1,6 @@
 """A (part 2): re-segment each E layer on its own with a finer contrast; are the sub-zones meaningful?
 
-STATUS: HISTORY, step 1 (segmentation). Second part of the sub-unit check: re-segment every layer on its own
+STATUS: HISTORY (development only, not the current method), step 1 (segmentation). Second part of the sub-unit check: re-segment every layer on its own
 with a finer contrast (dIC 0.15). Conclusion: no statistical splitting.
 Output: local_data/history/step1_segmentation_alternatives/sublayer_statistics/
 """

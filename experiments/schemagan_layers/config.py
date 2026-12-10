@@ -6,7 +6,6 @@ Layout of LOCAL_DATA (git-ignored, never committed):
     input/ahn/<profile csv named in the frame JSON>          AHN ground profile (dist, x, y, elev_NAP)
     method/        output of the current method (run_method.py)
     history/       everything we tried before (scripts in history/), grouped per method step
-    presentation/  the presentation and its figures
     scratch/       throw-away output
 """
 import os
@@ -19,7 +18,6 @@ SCHEMAGAN = INPUT / "schemagan"
 AHN = INPUT / "ahn"
 METHOD_OUT = LOCAL_DATA / "method"
 HISTORY = LOCAL_DATA / "history"
-PRESENTATION = LOCAL_DATA / "presentation"
 SCRATCH = LOCAL_DATA / "scratch"
 DSTAB_CONSOLE = Path(os.environ.get(
     "DSTABILITY_CONSOLE", r"C:\Program Files\Deltares\D-GEO Suite\D-Stability 2025.01\bin\D-Stability Console.exe"))

@@ -1,6 +1,6 @@
 """Two-stage pipeline: segment -> assign material -> dissolve same-material neighbours -> merge small.
 
-STATUS: HISTORY, step 1 (segmentation). First try of 'segment, then assign a class, then clean up' on
+STATUS: HISTORY (development only, not the current method), step 1 (segmentation). First try of 'segment, then assign a class, then clean up' on
 several segmentations. Replaced by the two_stage() clean-up in step1_options_with_classes.py and later
 by the clean-up inside segmentation.segment().
 Output: local_data/history/step1_segmentation_alternatives/segmentation_options/two_stage.png

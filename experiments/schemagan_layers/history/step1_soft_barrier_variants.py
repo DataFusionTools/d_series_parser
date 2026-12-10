@@ -1,6 +1,6 @@
 """Soft class barrier variants: between plain region merging (coarse) and the hard barrier (keeps lenses, over-splits).
 
-STATUS: HISTORY, step 1 (segmentation). Variants between region merging without barrier (was 'E') and with a
+STATUS: HISTORY (development only, not the current method), step 1 (segmentation). Variants between region merging without barrier (was 'E') and with a
 hard barrier (was 'E2'): smoothing + soft barrier with min layer 60 px ('B-medium') or 120 px
 ('B-coarse'), and same-class sub-units ('B-coarse+sub'). B-coarse was chosen; it IS the method's
 segmentation (segmentation.segment with its default settings).

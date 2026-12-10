@@ -1,6 +1,6 @@
 """Prototype: de-quantise the top surface line only (no change to the pipeline yet).
 
-STATUS: HISTORY, step 2 (ground surface). Synthetic top surface from the mask staircase: S1 (ramps) and S2
+STATUS: HISTORY (development only, not the current method), step 2 (ground surface). Synthetic top surface from the mask staircase: S1 (ramps) and S2
 (Gaussian), in pixel units. Not adopted: the AHN ground line is used (ground_surface.py). S1 remains
 the fallback idea for sections without a surface line.
 Output: local_data/history/step2_ground_surface_alternatives/synthetic_surface/

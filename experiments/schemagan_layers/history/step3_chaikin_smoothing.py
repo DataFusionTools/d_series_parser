@@ -1,6 +1,6 @@
 """Part C: natural, smooth shared layer boundaries (applied to the chosen segmentation, B-coarse).
 
-STATUS: HISTORY, step 3 (simplification). Smoothing of the layer boundaries: C1 (Chaikin corner cutting of the
+STATUS: HISTORY (development only, not the current method), step 3 (simplification). Smoothing of the layer boundaries: C1 (Chaikin corner cutting of the
 internal boundaries) and C2 (raster blur), in pixel units. Rejected: looks artificial and does not
 change the FoS. The method only simplifies (run_method.simplify).
 Output: local_data/history/step3_simplification_alternatives/chaikin_smoothing/

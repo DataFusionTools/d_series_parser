@@ -1,6 +1,6 @@
 """Compare segmentation methods (no fixed number of layers) on SchemaGAN IC grids.
 
-STATUS: HISTORY, step 1 (segmentation). First comparison of segmentation options without a fixed number of
+STATUS: HISTORY (development only, not the current method), step 1 (segmentation). First comparison of segmentation options without a fixed number of
 layers: pixel classes, classify-first, region merging (dIC 0.2 / 0.3), Ward, Felzenszwalb, Gaussian
 mixture. Region merging was kept and became the core of the method (segmentation.py).
 Output: local_data/history/step1_segmentation_alternatives/segmentation_options/

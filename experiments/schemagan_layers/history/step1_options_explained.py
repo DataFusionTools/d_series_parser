@@ -1,6 +1,6 @@
 """Step-by-step figures explaining segmentation options C, D/E and F (for the decisions presentation).
 
-STATUS: HISTORY, step 1 (segmentation). Step-by-step figures that explain the rejected options classify-first,
+STATUS: HISTORY (development only, not the current method), step 1 (segmentation). Step-by-step figures that explain the rejected options classify-first,
 region merging without smoothing/barrier, and Ward (presentation appendix).
 Output: local_data/history/step1_segmentation_alternatives/options_explained/
 """

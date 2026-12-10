@@ -1,6 +1,6 @@
 """Hard class barrier: region merging, but never across a class boundary unless |dIC| < cross_dic.
 
-STATUS: HISTORY, step 1 (segmentation). Region merging with a HARD class barrier (was 'E2'): regions >= 40 px
+STATUS: HISTORY (development only, not the current method), step 1 (segmentation). Region merging with a HARD class barrier (was 'E2'): regions >= 40 px
 in different classes never merge. Rejected: keeps lenses but splits the section into 15-27 blocky
 layers. Replaced by the SOFT barrier of the method (segmentation.class_barrier, from 150 px).
 Output: local_data/history/step1_segmentation_alternatives/hard_class_barrier/ (full pipeline at pixel scale)

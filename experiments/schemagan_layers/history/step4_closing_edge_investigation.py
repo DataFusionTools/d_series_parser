@@ -1,6 +1,6 @@
 """Which difference between T3 and T9 makes D-Stability miss the lens?
 
-STATUS: HISTORY, step 4 (D-Stability). Which difference between trials T3 and T9 makes D-Stability miss the
+STATUS: HISTORY (development only, not the current method), step 4 (D-Stability). Which difference between trials T3 and T9 makes D-Stability miss the
 lens? Answer: a shared edge that is the implicit closing edge of both layers. The fix is
 dstability_export.dstab_rings(). Needs the output of step4_geometry_trials.py.
 Output: local_data/history/step4_dstability_tests/closing_edge_investigation/

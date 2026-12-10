@@ -1,6 +1,6 @@
 """Simplification tolerance: 0.3 / 0.6 / 1.2 m on the internal layer boundaries.
 
-STATUS: HISTORY, step 3 (simplification). Comparison behind the method's SIMPLIFY_TOL = 0.6 m (run_method.py):
+STATUS: HISTORY (development only, not the current method), step 3 (simplification). Comparison behind the method's SIMPLIFY_TOL = 0.6 m (run_method.py):
 0.6 m (about two pixel widths) was chosen as the compromise between detail and vertex count, by\nvisual judgement. Needs the method output (run_method.py).
 Output: local_data/history/step3_simplification_alternatives/tolerance_comparison/
 """

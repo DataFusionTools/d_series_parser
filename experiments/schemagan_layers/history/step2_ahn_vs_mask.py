@@ -1,6 +1,6 @@
 """AHN surface vs the SchemaGAN mask and the current pipeline surface, in REAL coordinates (dist m, m NAP).
 
-STATUS: HISTORY, step 2 (ground surface). AHN profile vs the SchemaGAN mask staircase vs the method v2 surface,
+STATUS: HISTORY (development only, not the current method), step 2 (ground surface). AHN profile vs the SchemaGAN mask staircase vs the method v2 surface,
 in real coordinates. Showed the real pixel size and led to the AHN surface of the method.
 Output: local_data/history/step2_ground_surface_alternatives/ahn_vs_mask/
 """

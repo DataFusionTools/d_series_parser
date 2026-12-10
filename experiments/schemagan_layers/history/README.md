@@ -1,4 +1,8 @@
-# History: what was tried and is not the current method
+# History: development scripts (NOT the current method)
+
+These scripts were written only during development to try alternatives. The method is `run_method.py` and its
+modules one folder up. The scripts are kept for reproducibility and as building blocks for other methods. They
+are not maintained together with the method, and some still work in pixel units (1 px = 1 m).
 
 Scripts are grouped by the method step they belong to. Their output goes to the folder of the same name under
 `local_data/history/`, where each folder has a `README.txt` (STATUS / WHAT / RESULT / DECISION / OLD NAME).

@@ -1,6 +1,6 @@
 """Vote figures: candidate layer models using the SchemaGAN (Lengkeek/Robertson) class table.
 
-STATUS: HISTORY, step 1 (segmentation). The segmentation options coloured with the Robertson classes
+STATUS: HISTORY (development only, not the current method), step 1 (segmentation). The segmentation options coloured with the Robertson classes
 (the 'vote' figures). Option names in the figures: B pixel classes, C classify-first,
 D/E region merging dIC 0.2/0.3, F Ward.
 Output: local_data/history/step1_segmentation_alternatives/segmentation_options/

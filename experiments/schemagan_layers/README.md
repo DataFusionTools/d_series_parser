@@ -42,7 +42,8 @@ D-Stability 2025.01).
 
 ## Data (not committed)
 
-The repository is public, so all data stays in the git-ignored `local_data/` folder. The location can be changed with
+The repository is public, so all data stays in the git-ignored `local_data/` folder. Only the presentation in `docs/`
+shows figures of the three test sections. The location can be changed with
 `SCHEMAGAN_LOCAL_DATA`; see [config.py](config.py).
 
 ```
@@ -52,13 +53,14 @@ local_data/
   input/ahn/          <section>_schemagan_frame.json (pixel -> m / m NAP) + AHN ground profile csv
   method/             output of run_method.py (current method only)
   history/            output of the history scripts, same structure as history/ below
-  presentation/       SchemaGAN_soil_layers_method.pptx
   scratch/            temporary
 ```
 
-## History (not part of the method)
+## History: development scripts only (NOT the method)
 
-[history/](history) holds the scripts for everything that was tried, grouped by the method step they belong to:
+The method is only the five modules above. [history/](history) holds the development scripts for everything that
+was tried before choosing it. They are kept so the experiments can be reproduced and reused to build other
+methods, but they are not part of the method and are not maintained with it. They are grouped by the method step they belong to:
 `step1_*` segmentation, `step2_*` ground surface, `step3_*` simplification, `step4_*` D-Stability. Each script's
 docstring starts with a STATUS line (adopted / rejected / replaced by …). [history/README.md](history/README.md)
 lists them all and maps the old names (options A–F, E2, B-coarse, Parts A–D, `pipeline_*`) to the new ones.
@@ -68,17 +70,14 @@ were written before the real-scale step.
 
 ## Presentation
 
-```powershell
-python presentation\method_figures.py      # step-by-step segmentation figure
-python presentation\make_presentation.py   # -> local_data/presentation/SchemaGAN_soil_layers_method.pptx
-```
+[docs/SchemaGAN_soil_layers_method.pptx](docs/SchemaGAN_soil_layers_method.pptx) explains the method (v3) step by
+step. Its appendix covers everything that was tried before, with the reason each alternative was rejected or adopted.
 
 ### Dependencies beyond `requirements.txt`
 
 - `shapely >= 2.1`. `coverage_simplify` and `coverage_is_valid` are not available in the pinned 2.0.1.
 - `numpy`, `pandas`, `scipy`, `scikit-image`, `scikit-learn`, `matplotlib`, `Pillow`.
 - `d-geolib` and the D-Stability Console (Windows), for the export and the calculation.
-- `python-pptx`, only for the presentation.
 
 ## Next steps
 

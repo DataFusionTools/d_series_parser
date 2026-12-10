@@ -1,6 +1,6 @@
 """A: statistics per layer + are there meaningful same-class sub-units hidden inside the E layers?
 
-STATUS: HISTORY, step 1 (segmentation). Do layers hide statistically different same-class sub-units?
+STATUS: HISTORY (development only, not the current method), step 1 (segmentation). Do layers hide statistically different same-class sub-units?
 Conclusion: very few, and Cohen's d is not useful on smooth SchemaGAN fields -> no statistical
 splitting. Only the per-layer statistics were kept (layer_statistics.csv of the method).
 Output: local_data/history/step1_segmentation_alternatives/sublayer_statistics/
