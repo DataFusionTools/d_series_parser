@@ -1,52 +1,44 @@
-"""The method: SchemaGAN IC matrix -> soil layers -> polygons -> D-Stability model, for every section.
+"""Run the method on the test sections in local_data and save every step with figures (for evaluation).
 
-  step 1  segmentation.py       IC matrix -> layers (smoothed region merging with a soft class barrier)
-  step 2  ground_surface.py     layers -> polygons in real coordinates, top cut to the AHN ground line
-  step 3  (this file)           simplify the boundaries between layers (surface and model edges untouched)
-  step 4  dstability_export.py  hole-free, noded layers -> .stix -> Bishop calculation
+The method itself lives in the package d_series_parser.schemagan_layers (use that from other projects):
+  step 1  segmentation.py   IC matrix -> layers (smoothed region merging with a soft class barrier)
+  step 2  geometry.py       layers -> polygons in real coordinates, top cut to the AHN ground line
+  step 3  geometry.py       simplify the boundaries between layers (surface and model edges untouched)
+  step 4  dstability.py     hole-free, noded layers -> .stix -> Bishop calculation
 
 Every step is saved to local_data/method/<section>/ (figures, csv, GeoJSON, .stix, report.txt).
 Usage: python run_method.py [section filter, e.g. "O62,7"]
 """
 import glob
-import json
 import os
 import shutil
 import sys
-from pathlib import Path
 
 import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
-import pandas as pd
 import shapely
 from matplotlib.colors import ListedColormap
 from matplotlib.patches import Patch
 
-import segmentation as seg
-from config import DSTAB_CONSOLE, METHOD_OUT, SCHEMAGAN
-from dstability_export import SOIL_PARAMS, build_stix, cut_lines, dstab_rings, node_faces
-from ground_surface import DP_TOL, check_mask, clip_to_ground, drop_frame_vertices, ground_line, load_frame
-from segmentation import COLORS, NAMES
+from d_series_parser.schemagan_layers import read_section, ic_to_layers, write_dstability
+from d_series_parser.schemagan_layers import geometry as geo
+from d_series_parser.schemagan_layers import segmentation as seg
+from d_series_parser.schemagan_layers.dstability import SOIL_PARAMS
+from d_series_parser.schemagan_layers.files import write_geojson as to_geojson  # noqa: F401 (history scripts)
+from d_series_parser.schemagan_layers.geometry import SIMPLIFY_TOL, SURFACE_TOL, n_vertices
+from d_series_parser.schemagan_layers.segmentation import COLORS, NAMES
+from config import AHN, DSTAB_CONSOLE, METHOD_OUT, SCHEMAGAN
 
-SIMPLIFY_TOL = 0.6        # m, coverage_simplify tolerance for the boundaries between layers
-SURFACE_STEP = 0.25       # m, resampling of the ground line for the D-Stability surface
-# m per pixel (column width, row height) and m NAP of the top of row 0; set per section from the frame JSON
+# m per pixel (column width, row height) and m NAP of the top of row 0; set per section for the figures
 DX, DZ, Z_TOP = 1.0, 1.0, 0.0
 
 
-def n_vertices(polys):
-    return sum(len(q.exterior.coords) - 1 + sum(len(r.coords) - 1 for r in q.interiors) for q in polys)
-
-
 def simplify(polys, tol, x1, zb):
-    """Step 3: simplify the shared internal boundaries only; the AHN surface and the model frame stay exact."""
-    g = shapely.coverage_simplify([p["poly"] for p in polys], tol, simplify_boundary=False)
-    items = drop_frame_vertices([dict(p, poly=q) for p, q in zip(polys, g)], 0.0, x1, zb)
-    assert shapely.coverage_is_valid([p["poly"] for p in items])
-    return items
+    """Step 3 (kept for the history scripts): geometry.simplify_boundaries with the frame starting at x = 0."""
+    return geo.simplify_boundaries(polys, tol, 0.0, x1, zb)
 
 
 def polygonize_labels(lab, mat):
@@ -84,17 +76,6 @@ def legend(fig):
                ncol=len(NAMES), fontsize=8, frameon=False)
 
 
-def to_geojson(items, path, extra=None):
-    feats = []
-    for k, p in enumerate(items):
-        props = dict(id=k, label=p["label"], soil_class=NAMES[p["cls"] - 1], area_m2=round(p["poly"].area, 2),
-                     n_vertices=len(p["poly"].exterior.coords) - 1, n_holes=len(p["poly"].interiors))
-        if extra:
-            props.update(extra(p))
-        feats.append(dict(type="Feature", properties=props, geometry=json.loads(shapely.to_geojson(p["poly"]))))
-    Path(path).write_text(json.dumps(dict(type="FeatureCollection", features=feats), indent=1))
-
-
 # ---------------------------------------------------------------- main
 def run(f, out_root=METHOD_OUT):
     global DX, DZ, Z_TOP
@@ -102,27 +83,25 @@ def run(f, out_root=METHOD_OUT):
     out = out_root / name
     shutil.rmtree(out, ignore_errors=True)
     out.mkdir(parents=True)
-    ic, mask = seg.load(f)
+    section = read_section(ic_csv=f, frame_json=AHN / f"{name}_schemagan_frame.json")
+    layers = ic_to_layers(section)                       # steps 1-3 + D-Stability geometry (the package)
+    ic, mask, fr, dist = section.ic, section.mask, section.frame, section.dist
     h, w = ic.shape
-    fr, dist, elev = load_frame(name)
     DX, DZ, Z_TOP = fr["col_width_m"], fr["row_height_m"], fr["top_m_nap"]
-    z_bot, x_right = Z_TOP - h * DZ, w * DX
-    assert (fr["n_rows"], fr["n_cols"]) == (h, w)
-    bad = check_mask(fr, dist, elev, mask)
-    assert bad == 0, f"frame + AHN profile do not reproduce the mask ({bad} px differ)"
-    line = ground_line(fr, dist, elev)
+    _, x_right, z_bot, _ = layers.extent
+    line = layers.ground_line
     report = [f"Section {name}   grid {h} x {w} px, 1 px = {DX:.3f} m wide x {DZ:.3f} m high, "
               f"x = 0..{x_right:.1f} m along the section, z = {z_bot:.2f}..{Z_TOP:.2f} m NAP",
               f"settings: dIC {seg.DIC}; smoothing {seg.SIGMA_X:g} x {seg.SIGMA_Z:g} px "
               f"(= {seg.SIGMA_X * DX:.2f} x {seg.SIGMA_Z * DZ:.2f} m); class barrier from {seg.BARRIER_PX} px "
               f"(= {seg.BARRIER_PX * DX * DZ:.1f} m2); min layer {seg.MIN_PX} px (= {seg.MIN_PX * DX * DZ:.1f} m2); "
-              f"simplify {SIMPLIFY_TOL} m; surface Douglas-Peucker {DP_TOL} m",
+              f"simplify {SIMPLIFY_TOL} m; surface Douglas-Peucker {SURFACE_TOL} m",
               f"surface: AHN profile {fr['profile_csv']} ({len(dist)} points) -> {len(line)} vertices; "
               f"mask reproduced exactly from frame + profile"]
 
     # step 1: segmentation ------------------------------------------------------
-    lab, mat = seg.segment(ic, mask)
-    pd.DataFrame(seg.layer_stats(lab, ic, DX, DZ)).to_csv(out / "layer_statistics.csv", index=False)
+    lab, mat = layers.labels, layers.classes
+    layers.statistics_table().to_csv(out / "layer_statistics.csv", index=False)
     np.savetxt(out / "step1_layers.csv", lab, fmt="%d", delimiter=",")
     mean_ic = {int(i): float(ic[lab == i].mean()) for i in np.unique(lab[mask])}
     ext = (0, x_right, z_bot, Z_TOP)
@@ -143,8 +122,7 @@ def run(f, out_root=METHOD_OUT):
 
     # step 2: polygons in real coordinates, top = AHN ground line ------------------
     pix = polygonize_labels(lab, mat)
-    raw, _, nstray = clip_to_ground(lab, mat, fr, line)
-    raw = drop_frame_vertices(raw, 0.0, x_right, z_bot)
+    raw, nstray = layers.polygons_raw, layers.n_stray
     holes = sum(len(p["poly"].interiors) for p in raw)
     nv = n_vertices([p["poly"] for p in raw])
     to_geojson(raw, out / "step2_polygons.geojson", lambda p: dict(mean_ic=round(mean_ic[p["label"]], 3)))
@@ -159,7 +137,7 @@ def run(f, out_root=METHOD_OUT):
                   f"({nstray} stray pieces re-assigned)")
 
     # step 3: simplify internal boundaries ----------------------------------------
-    simp = simplify(raw, SIMPLIFY_TOL, x_right, z_bot)
+    simp = layers.polygons
     n = n_vertices([p["poly"] for p in simp])
     to_geojson(simp, out / "step3_simplified.geojson")
     fig, ax = plt.subplots(figsize=(16, 3.2))
@@ -189,10 +167,7 @@ def run(f, out_root=METHOD_OUT):
     plt.close(fig)
 
     # step 4: D-Stability ------------------------------------------------------------
-    cuts = cut_lines(simp, DX, Z_TOP)
-    faces = node_faces(simp, cuts)
-    assert abs(sum(f["poly"].area for f in faces) - sum(p["poly"].area for p in simp)) < 1e-6
-    rings = dstab_rings(faces)
+    cuts, faces = layers.cuts, layers.faces
     to_geojson(faces, out / "step4_dstability_layers.geojson")
     fig, ax = plt.subplots(figsize=(16, 3.4))
     draw_polys(ax, faces, lw=0.7)
@@ -206,10 +181,9 @@ def run(f, out_root=METHOD_OUT):
     legend(fig); fig.tight_layout(rect=(0, 0.07, 1, 1)); fig.savefig(out / "step4_dstability_layers.png", dpi=110)
     plt.close(fig)
 
-    xs = np.arange(0.0, x_right, SURFACE_STEP)
-    r, grid, tang, (xc, xt) = build_stix(faces, rings, (xs, np.interp(xs, *line.T)), z_bot,
-                                         out / "step4_model.stix", out / "step4_model_calculated.stix",
-                                         DSTAB_CONSOLE)
+    res = write_dstability(layers, out / "step4_model.stix", calculate=True,
+                           path_calculated=out / "step4_model_calculated.stix", console=DSTAB_CONSOLE)
+    r, grid, tang, (xc, xt) = res.result, res.grid, res.tangent, res.crest_toe
     fos = r.FactorOfSafety
     fig, ax = plt.subplots(figsize=(16, 4.5))
     draw_polys(ax, faces, lw=0.5)

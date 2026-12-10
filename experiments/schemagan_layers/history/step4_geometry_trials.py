@@ -2,7 +2,7 @@
 
 STATUS: HISTORY (development only, not the current method), step 4 (D-Stability). Trial and error: which layer geometries does D-Stability 2025.01 accept,
 and why did two identical geometries give a different FoS? Lessons (hole-free layers, shared vertices,
-no shared closing edge) are implemented in dstability_export.py.
+no shared closing edge) are implemented in d_series_parser.schemagan_layers.dstability.
 Output: local_data/history/step4_dstability_tests/geometry_trials/all_trials/
 """
 import sys

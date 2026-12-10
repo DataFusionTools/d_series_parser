@@ -2,7 +2,7 @@
 
 STATUS: HISTORY (development only, not the current method), step 3 (simplification). Smoothing of the layer boundaries: C1 (Chaikin corner cutting of the
 internal boundaries) and C2 (raster blur), in pixel units. Rejected: looks artificial and does not
-change the FoS. The method only simplifies (run_method.simplify).
+change the FoS. The method only simplifies (d_series_parser.schemagan_layers.geometry.simplify_boundaries).
 Output: local_data/history/step3_simplification_alternatives/chaikin_smoothing/
 """
 import sys
@@ -29,7 +29,7 @@ from config import HISTORY, SCHEMAGAN
 
 DATA = str(SCHEMAGAN / "*.csv")
 OUT = HISTORY / "step3_simplification_alternatives" / "chaikin_smoothing"
-B_COARSE = dict()      # = the method's segmentation settings (segmentation.py defaults)
+B_COARSE = dict()      # = the method's segmentation settings (Settings defaults)
 TOL = 2.0
 
 

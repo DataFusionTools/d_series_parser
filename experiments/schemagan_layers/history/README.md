@@ -1,7 +1,7 @@
 # History: development scripts (NOT the current method)
 
-These scripts were written only during development to try alternatives. The method is `run_method.py` and its
-modules one folder up. The scripts are kept for reproducibility and as building blocks for other methods. They
+These scripts were written only during development to try alternatives. The method is the package module
+`d_series_parser.schemagan_layers` (run on the test sections by `run_method.py` one folder up). The scripts are kept for reproducibility and as building blocks for other methods. They
 are not maintained together with the method, and some still work in pixel units (1 px = 1 m).
 
 Scripts are grouped by the method step they belong to. Their output goes to the folder of the same name under
@@ -28,7 +28,7 @@ Run a script from any directory: `python history\<script>.py`.
 | `step3_chaikin_smoothing.py` | rejected | Rounded boundaries (Chaikin / raster blur): artificial, no FoS effect | `c_smoothing.py` |
 | **Step 4: D-Stability** | | | |
 | `step4_geometry_trials.py` | lessons adopted | Which geometries D-Stability accepts | `dstab_trials.py` |
-| `step4_closing_edge_investigation.py` | fix adopted | Shared closing edge ignored while slicing → `dstability_export.dstab_rings` | `fos_investigation.py` |
+| `step4_closing_edge_investigation.py` | fix adopted | Shared closing edge ignored while slicing → `d_series_parser.schemagan_layers.dstability.dstab_rings` | `fos_investigation.py` |
 
 ## Earlier versions of the method
 

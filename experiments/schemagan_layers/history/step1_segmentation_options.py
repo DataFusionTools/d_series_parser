@@ -2,7 +2,7 @@
 
 STATUS: HISTORY (development only, not the current method), step 1 (segmentation). First comparison of segmentation options without a fixed number of
 layers: pixel classes, classify-first, region merging (dIC 0.2 / 0.3), Ward, Felzenszwalb, Gaussian
-mixture. Region merging was kept and became the core of the method (segmentation.py).
+mixture. Region merging was kept and became the core of the method (d_series_parser.schemagan_layers.segmentation).
 Output: local_data/history/step1_segmentation_alternatives/segmentation_options/
 """
 import sys
